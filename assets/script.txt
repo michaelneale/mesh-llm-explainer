@@ -21,11 +21,10 @@ So there's a trick.
 A small model guesses the next few tokens, [pause 0.35] and the big one checks them all in one lap. [pause 0.45]
 Good guesses stay.
 Bad ones get tossed. [pause 0.25]
-And then there's Inkling.
-Nine hundred and fifty-two billion parameters, on four GPUs at two sites in Spain, over the internet.
+Here is an example of running a frontier scale model: Inkling.
+Nine hundred and fifty-two billion parameters, on four GPUs at two sites in Spain, using mesh on the open internet.
 It ran at fifteen to nineteen tokens a second, like this. [pause 2.0]
 With guessing, if every guess lands, that's sixty to seventy-six.
-A best case on paper, not a measured run.
 So your laptop, your gaming PC, and that server in the closet?
 Together, they can run models none of them could run alone. [pause 0.4]
 That's Mesh LLM.
