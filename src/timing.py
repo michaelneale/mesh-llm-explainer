@@ -29,17 +29,17 @@ def _place_chunks():
     return words, clock + TAIL
 
 
-def _plain_words(text):
+def plain_words(text):
     return re.sub(r"[^a-z0-9']", " ", text.lower()).split()
 
 
 WORDS, DURATION = _place_chunks()
 TOTAL_FRAMES = int(DURATION * FPS)
-_SPOKEN = [(plain, word) for word in WORDS for plain in _plain_words(word[0])]
+_SPOKEN = [(plain, word) for word in WORDS for plain in plain_words(word[0])]
 
 
 def frame(phrase, offset=0.0, end=False):
-    wanted = _plain_words(phrase)
+    wanted = plain_words(phrase)
     for i in range(len(_SPOKEN) - len(wanted) + 1):
         match = _SPOKEN[i : i + len(wanted)]
         if [plain for plain, _ in match] == wanted:

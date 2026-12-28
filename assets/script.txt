@@ -1,0 +1,32 @@
+This laptop has a question, but no GPU to run a model on.
+That's okay.
+It's part of a mesh: a group of computers that share their AI models.
+You ask your own computer, like you normally would.
+It knows which machines are running which models, so it passes your question to the right one and brings back the answer.
+There's no central server in charge.
+Any machine can pitch in.
+This one's great at code.
+That one knows medicine.
+And if one goes offline, a machine with the same model can take over.
+But what if the model you want is too big for any of them?
+Then the mesh splits it up, a few layers to each machine.
+The heavy part stays put.
+There's a catch.
+Every token, which is roughly a word, has to go through every machine and back to the start.
+Ten machines, ten trips.
+On a fast network, that adds about a millisecond.
+On a slower one, more like twenty.
+For every word.
+So there's a trick.
+A small model guesses the next few tokens, [pause 0.35] and the big one checks them all in one lap. [pause 0.45]
+Good guesses stay.
+Bad ones get tossed. [pause 0.25]
+And then there's Inkling.
+Nine hundred and fifty-two billion parameters, on four GPUs at two sites in Spain, over the internet.
+It ran at fifteen to nineteen tokens a second, like this. [pause 2.0]
+With guessing, if every guess lands, that's sixty to seventy-six.
+A best case on paper, not a measured run.
+So your laptop, your gaming PC, and that server in the closet?
+Together, they can run models none of them could run alone. [pause 0.4]
+That's Mesh LLM.
+It's open source, and you can check it out at meshllm.cloud.

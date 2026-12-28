@@ -18,9 +18,19 @@ Finished frames are reused, so delete `build/full` (or `build/draft`) after chan
 
 If Blender isn't in `/Applications`, set `BLENDER` to its executable.
 
+## Changing the script
+
+1. Edit `assets/script.txt`. Add `[pause 0.5]` anywhere you want extra seconds of silence.
+2. Record it and replace `assets/voice.mp3`.
+3. Run `pip install mlx-whisper`, then `python3 src/transcribe.py`. It rewrites `assets/narration.json` with new word timings.
+   Needs Apple silicon and downloads a 1.6 GB speech model the first time.
+4. Shots start on spoken phrases, like `frame("There's a catch")`. Update any the script lists as missing.
+5. Update the on-screen text in `src/labels.py` if it no longer matches.
+6. Delete `build/full` and `build/draft`, then render.
+
 ## Layout
 
-- `assets/`: narration, music, logo and screen images. `narration.json` holds the word timings that drive every shot.
+- `assets/`: narration, music, logo and screen images. `narration.json` holds the word timings that drive every shot, generated from `script.txt` and `voice.mp3`.
 - `src/shots.py`: when each shot starts and ends
 - `src/*_shot*.py`: the shots
 - `src/labels.py`: on-screen text
