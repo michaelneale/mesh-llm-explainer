@@ -243,6 +243,11 @@ def split(first, last):
     settled = frame("The heavy part") - 18
     for i in range(3):
         pulse(cable_route(*TOUR), settled + i * 26, settled + i * 26 + 62, **TOKEN)
+    concurrent = frame("multiple users") - 6
+    colors = (CYAN, AMBER, GREEN, CORAL)
+    for i in range(6):
+        start = concurrent + i * 18
+        pulse(cable_route(*TOUR), start, start + 62, colors[i % len(colors)], **TOKEN)
     views = [
         (first, (2.2, -15.5, 1.4), (0, 0, 3.5), 32),
         (too_big + 10, (1.2, -17.5, 1.6), (0, 0, 3.75), 32),

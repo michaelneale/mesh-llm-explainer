@@ -10,7 +10,7 @@ _STARTS = {
     "split": frame("But what if", -0.35),
     "laps": frame("There's a catch", -0.3),
     "guessing": frame("So there's a trick", -0.3),
-    "inkling": frame("And then there's", -0.35),
+    "inkling": frame("Here is an example", -0.35),
     "typing": frame("Like this", -0.1),
     "speeds": frame("With guessing", -0.25),
     "home": frame("So your laptop", -0.35),

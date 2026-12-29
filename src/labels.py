@@ -145,8 +145,8 @@ def inkling(layer):
             layer.text(x, y, "2 GPUs", 46, shown, style="Demi Bold", anchor=anchor)
     link = layer.anchor("link")
     if link:
-        shown = layer.fade(frame("over the internet") - 3)
-        layer.text(link[0], link[1] - 22, "over the internet", 36, shown, CYAN, "Demi Bold")
+        shown = layer.fade(frame("using mesh on the open internet") - 3)
+        layer.text(link[0], link[1] - 22, "using mesh on the open internet", 36, shown, CYAN, "Demi Bold")
     shown = layer.fade(frame("It ran at") + 10)
     layer.figure(110, 220, "15–19", "tokens per second", shown, color=CYAN, anchor="ls")
 
@@ -164,9 +164,7 @@ def speeds(layer):
     measured = layer.fade(layer.first + 8)
     _speed(layer, "measured", "15–19", 100, measured, CYAN, "Measured", measured, SOFT)
     estimated = layer.fade(frame("sixty to seventy"))
-    caveat = layer.fade(frame("A best case on paper") - 2)
-    note = "Best case on paper, not measured"
-    _speed(layer, "estimated", "60–76", 116, estimated, WHITE, note, caveat, AMBER)
+    _speed(layer, "estimated", "60–76", 116, estimated, WHITE, "With guessing", estimated, SOFT)
 
 
 def _speed(layer, name, number, size, shown, color, note, note_shown, note_color):

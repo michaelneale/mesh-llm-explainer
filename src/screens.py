@@ -65,9 +65,9 @@ def draw_question(letters, cursor):
         x = 226 + draw.textlength(typed, font=font)
         draw.rectangle((x, 432, x + 5, 488), fill=(120, 200, 255))
     if typed == QUESTION:
-        draw.rounded_rectangle((middle - 250, 580, middle + 250, 644), 32, fill=(58, 34, 26))
-        draw.ellipse((middle - 218, 602, middle - 198, 622), fill=(255, 140, 80))
-        warning = "No GPU on this computer"
+        draw.rounded_rectangle((middle - 295, 580, middle + 295, 644), 32, fill=(58, 34, 26))
+        draw.ellipse((middle - 263, 602, middle - 243, 622), fill=(255, 140, 80))
+        warning = "Not enough power to run AI locally"
         draw.text((middle + 14, 612), warning, font=avenir(28), fill=(255, 186, 150), anchor="mm")
     return image
 
