@@ -1,6 +1,6 @@
 # Mesh LLM explainer
 
-A 1:43 narrated video about [Mesh LLM](https://meshllm.cloud), built with Python and Blender.
+A 2:03 narrated video about [Mesh LLM](https://meshllm.cloud), built with Python and Blender.
 
 ## Render
 
@@ -20,7 +20,7 @@ If Blender isn't in `/Applications`, set `BLENDER` to its executable.
 
 ## Changing the script
 
-1. Edit `assets/script.txt`. Add `[pause 0.5]` anywhere you want extra seconds of silence.
+1. Edit `assets/script.txt`. Add `[pause 0.5]` anywhere you want extra seconds of silence. It is added to any silence already in the recording.
 2. Record it and replace `assets/voice.mp3`.
 3. Run `pip install mlx-whisper`, then `python3 src/transcribe.py`. It rewrites `assets/narration.json` with new word timings.
    Needs Apple silicon and downloads a 1.6 GB speech model the first time.

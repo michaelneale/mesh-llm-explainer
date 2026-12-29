@@ -7,6 +7,7 @@ SCENES = {
     "question": house_shots.question,
     "mesh": house_shots.mesh,
     "routing": house_shots.routing,
+    "friends": house_shots.friends,
     "code": house_shots.code,
     "medicine": house_shots.medicine,
     "offline": house_shots.offline,

@@ -5,8 +5,10 @@ from mathutils import Vector
 
 from animation import Path, hide_from, interpolation, key, key_pose, key_scale, pulse
 from easing import linear, smootherstep, smoothstep
+from friends import Cabin, ModernHouse, link_material
 from house import (
     CABLE_GLOW,
+    CABLE_RADIUS,
     COLUMN_X,
     JUNCTION_GLOW,
     MODEL_COLORS,
@@ -23,7 +25,7 @@ from house import (
     room_origin,
 )
 from materials import AMBER, BLUE, CORAL, CYAN, GREEN, VIOLET, WHITE, glow_node
-from objects import group, light_in, model_layer, point_light
+from objects import group, light_in, model_layer, point_light, tube
 from shots import SHOTS
 from stage import anchor_label, camera, new_scene
 from timing import frame
@@ -37,6 +39,7 @@ SMALL_DOT = dict(radius=0.05, beads=17, spacing=0.047, light=6)
 MESSAGE = dict(radius=0.075, beads=30, spacing=0.053, light=16)
 REQUEST = dict(radius=0.06, beads=27, spacing=0.047, light=12)
 REROUTED = dict(radius=0.065, beads=27, spacing=0.047, light=12)
+FRIEND_MESSAGE = dict(radius=0.11, beads=30, spacing=0.08, light=20)
 TOKEN = dict(radius=0.07, beads=34, spacing=0.059, light=14, ease=linear)
 
 
@@ -86,8 +89,15 @@ def pull_back_from_laptop():
         (frame("which machines are running") + 6, (-0.7, -15.6, 2.9), (-0.55, 1.7, 3.05), 40),
         (frame("to the right one") + 8, (0.6, -14.8, 2.9), (0.5, 1.7, 3.0), 40),
         (frame("There's no central") + 20, (0.2, -17.8, 3.3), (0, 1.5, 3.4), 41),
-        (SHOTS["routing"][1] + 40, (0.5, -17.4, 3.4), (0, 1.5, 3.4), 41),
+        (SHOTS["routing"][1], (0.5, -17.4, 3.4), (0, 1.5, 3.4), 41),
+        (frame("even your friends'") + 22, (0.2, -30.6, 4.6), (0, 1.5, 4.4), 32),
+        (SHOTS["friends"][1] + 30, (-0.2, -29.8, 4.4), (0, 1.5, 4.4), 32),
     ]
+
+
+def busy_mesh_traffic():
+    colors = (WHITE, CYAN, AMBER, GREEN, CORAL, VIOLET)
+    background_traffic(frame("There's no central") - 6, SHOTS["routing"][1] + 5, 16, 9, colors, 0.055)
 
 
 def question(first, last):
@@ -132,8 +142,32 @@ def routing(first, last):
     key_scale(models["closet"], [(arrived - 2, 1), (arrived + 5, 1.35), (answered, 1.3), (answered + 12, 1)])
     pulse(cable_route("closet", "study"), answered - 4, answered + 30, AMBER, **MESSAGE)
 
-    colors = (WHITE, CYAN, AMBER, GREEN, CORAL, VIOLET)
-    background_traffic(frame("There's no central") - 6, last + 5, 16, 9, colors, 0.055)
+    busy_mesh_traffic()
+    camera(first, last, pull_back_from_laptop(), fstop=1.8)
+
+
+def friends(first, last):
+    house_scene()
+    introduced, shared = frame("even your friends'"), frame("if you share your mesh") - 8
+    for i, friend in enumerate((Cabin(-1, VIOLET), ModernHouse(1, GREEN))):
+        f = introduced + i * 7
+        flicker = [(f, 0.12), (f + 3, 1.4), (f + 5, 0.5), (f + 14, 1)]
+        for light in friend.lights:
+            energy = light.data.energy
+            key(light.data, "energy", [(at, energy * factor) for at, factor in flicker])
+        key_scale(friend.model, [(f + 4, 0), (f + 13, 1.25), (f + 20, 1)])
+        model_light = light_in(friend.model).data
+        key(model_light, "energy", [(f + 4, 0), (f + 13, model_light.energy)])
+
+        line = tube(friend.link, CABLE_RADIUS * 1.5, link_material())
+        key(line, "hide_render", [(shared - 1, True), (shared, False)], "CONSTANT")
+        for k in range(3):
+            start = shared + 6 + i * 7 + k * 16
+            route = friend.route_home if k % 2 == 0 else friend.route_home[::-1]
+            pulse(route, start, start + 32, (VIOLET, GREEN)[i] if k % 2 == 0 else WHITE, **FRIEND_MESSAGE)
+    key(glow_node(link_material()).inputs[1], "default_value", [(shared, 0), (shared + 16, CABLE_GLOW * 1.6)])
+    busy_mesh_traffic()
+    background_traffic(first + 10, last, 7, 21, (WHITE, CYAN))
     camera(first, last, pull_back_from_laptop(), fstop=1.8)
 
 

@@ -145,7 +145,7 @@ def speeds(first, last):
     studio_floor(roughness=0.2)
     guess, estimate = frame("With guessing"), frame("sixty to seventy")
     _measured_tower(-2.1, first - 30, first - 12)
-    _estimated_tower(2.1, guess + 10, frame("seventy-six", end=True))
+    _estimated_tower(2.1, guess + 10, estimate - 4)
     anchor_label("measured", (-2.1, -0.2, 1.32))
     anchor_label("estimated", (2.1, -0.2, 3.62))
     area_light((-5, -6, 7), (0.8, 0, -0.7), 4, 330, (0.85, 0.92, 1))

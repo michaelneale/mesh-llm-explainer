@@ -112,19 +112,19 @@ def build_house():
     _run_cables()
 
 
-def _concrete():
+def concrete():
     return surface(
         "concrete", (0.34, 0.33, 0.32), 0.85, roughness_noise=0.1, noise_scale=7, bump=0.3, variation=0.25
     )
 
 
-def _cut_plaster():
+def cut_plaster():
     return surface(
         "cut plaster", (0.62, 0.58, 0.52), 0.8, bump=0.2, noise_scale=60, variation=0.12, variation_scale=9
     )
 
 
-def _brick(axes):
+def brick(axes):
     return tiled(
         f"brick {axes}",
         (0.36, 0.13, 0.08),
@@ -137,6 +137,21 @@ def _brick(axes):
         coat=0,
         axes=axes,
         bump=0.8,
+    )
+
+
+def slate():
+    return tiled(
+        "slate",
+        (0.085, 0.095, 0.115),
+        (0.055, 0.063, 0.08),
+        0.3,
+        0.22,
+        0.5,
+        gap=0.012,
+        gap_color=(0.01, 0.01, 0.012),
+        axes="YX",
+        bump=1,
     )
 
 
@@ -157,7 +172,7 @@ def _build_rooms_shell():
     finishes = {
         "study": ((0.30, 0.36, 0.42), light_floor),
         "gaming": ((0.10, 0.09, 0.15), dark_floor),
-        "closet": ((0.52, 0.44, 0.33), _concrete()),
+        "closet": ((0.52, 0.44, 0.33), concrete()),
         "code": ((0.16, 0.25, 0.22), light_floor),
         "library": ((0.50, 0.31, 0.17), light_floor),
         "clinic": ((0.66, 0.74, 0.75), clinic_floor),
@@ -205,7 +220,7 @@ def _build_window_wall(at, wall, trim):
 
 
 def _build_structure():
-    plaster, middle = _cut_plaster(), ROOM_DEPTH / 2
+    plaster, middle = cut_plaster(), ROOM_DEPTH / 2
     for z in (-0.14, FLOOR_Z[1] - 0.15, WALLS_TOP + 0.13):
         box((HOUSE_WIDTH + 0.5, ROOM_DEPTH + 0.12, 0.17), (0, middle, z), plaster, 0.01)
     for x in (-COLUMN_X[2] / 2, COLUMN_X[2] / 2):
@@ -214,12 +229,12 @@ def _build_structure():
             box((0.2, ROOM_DEPTH + 0.06, ROOM_HEIGHT + 0.08), location, plaster, 0.01)
     for side in (-1, 1):
         location = (side * (HOUSE_WIDTH / 2 + 0.14), middle + 0.02, WALLS_TOP / 2)
-        box((0.22, ROOM_DEPTH + 0.2, WALLS_TOP + 0.5), location, _brick("YZ"), 0.01)
+        box((0.22, ROOM_DEPTH + 0.2, WALLS_TOP + 0.5), location, brick("YZ"), 0.01)
     window_left, window_right = COLUMN_X[0] - 0.55, COLUMN_X[0] + 0.75
     for left, right in ((-HOUSE_WIDTH / 2, window_left), (window_right, HOUSE_WIDTH / 2)):
         location = ((left + right) / 2, ROOM_DEPTH + 0.16, WALLS_TOP / 2)
-        box((right - left, 0.16, WALLS_TOP + 0.4), location, _brick("XZ"), 0)
-    box((HOUSE_WIDTH + 0.62, ROOM_DEPTH + 0.3, 0.5), (0, middle + 0.02, -0.46), _concrete(), 0.02)
+        box((right - left, 0.16, WALLS_TOP + 0.4), location, brick("XZ"), 0)
+    box((HOUSE_WIDTH + 0.62, ROOM_DEPTH + 0.3, 0.5), (0, middle + 0.02, -0.46), concrete(), 0.02)
 
 
 def _build_roof():
@@ -227,22 +242,10 @@ def _build_roof():
     half_span = HOUSE_WIDTH / 2 + 0.55
     slope_length, slope = math.hypot(half_span, rise), math.atan2(rise, half_span)
     middle = ROOM_DEPTH / 2
-    slate = tiled(
-        "slate",
-        (0.085, 0.095, 0.115),
-        (0.055, 0.063, 0.08),
-        0.3,
-        0.22,
-        0.5,
-        gap=0.012,
-        gap_color=(0.01, 0.01, 0.012),
-        axes="YX",
-        bump=1,
-    )
     for side in (-1, 1):
         location, tilt = (side * half_span / 2, middle, base + rise / 2), (0, side * slope, 0)
-        box((slope_length + 0.05, ROOM_DEPTH + 0.7, 0.14), location, slate, 0.01, rotation=tilt)
-        lining = box((slope_length - 0.02, ROOM_DEPTH + 0.60, 0.012), location, slate, 0, rotation=tilt)
+        box((slope_length + 0.05, ROOM_DEPTH + 0.7, 0.14), location, slate(), 0.01, rotation=tilt)
+        lining = box((slope_length - 0.02, ROOM_DEPTH + 0.60, 0.012), location, slate(), 0, rotation=tilt)
         lining.location += lining.matrix_basis.to_3x3() @ Vector((0, 0, -0.078))
         lining["moonless"] = True
 
@@ -264,8 +267,8 @@ def _build_roof():
         location = (rng.uniform(-3, 3), rng.uniform(1.2, 2.4), base + size * 0.4)
         f.cardboard_box(None, (size * 1.2, size, size * 0.8), location, rng.uniform(-0.4, 0.4))
     point_light((0, 1.2, base + 1.1), 26, (1, 0.62, 0.3), 0.1)
-    box((0.7, 0.7, 1.9), (3.4, 2.2, base + 1.35), _brick("XZ"), 0.01)
-    box((0.84, 0.84, 0.1), (3.4, 2.2, base + 2.3), _cut_plaster(), 0.01)
+    box((0.7, 0.7, 1.9), (3.4, 2.2, base + 1.35), brick("XZ"), 0.01)
+    box((0.84, 0.84, 0.1), (3.4, 2.2, base + 2.3), cut_plaster(), 0.01)
 
 
 def _build_surroundings():
@@ -579,6 +582,14 @@ def _run_cables():
         tube([_junction(left), _machine_drop(right)], CABLE_RADIUS, cable_material())
     for lower, upper in upstairs:
         tube([_junction(lower), _junction(upper)], CABLE_RADIUS, cable_material())
+
+
+def study_entry():
+    return [_machine_drop("study")]
+
+
+def closet_entry():
+    return [_junction("closet"), _machine_drop("closet")]
 
 
 def _shortest_walk(start, goal):
