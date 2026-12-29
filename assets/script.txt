@@ -1,10 +1,10 @@
-This laptop has a question, but no GPU to run a model on.
+This laptop has a question, but not enough power to run AI locally.
 That's okay.
 It's part of a mesh: a group of computers that share their AI models.
 You ask your own computer, like you normally would.
 It knows which machines are running which models, so it passes your question to the right one and brings back the answer.
 There's no central server in charge.
-Any machine can pitch in.
+Any machine can pitch in — even your friends' machines, if you share your mesh with them.
 This one's great at code.
 That one knows medicine.
 And if one goes offline, a machine with the same model can take over.
