@@ -111,15 +111,16 @@ def _build_land(outline, height, material, mountains=False):
     return coast
 
 
-def build_map():
+def build_map(reveal):
     sea = surface(
         "sea", (0.006, 0.016, 0.03), 0.16, coat=0.4, roughness_noise=0.07, noise_scale=2.5, bump=0.12
     )
-    box((90, 90, 0.1), (0, 0, -0.08), fade_with_distance(sea, 13, 30), 0)
+    box((90, 90, 0.1), (0, 0, -0.08), fade_with_distance(sea, 13, 30, reveal=reveal), 0)
     spain = surface(
         "spain", (0.44, 0.39, 0.33), 0.75, bump=0.35, noise_scale=16, variation=0.35, variation_scale=2.2
     )
-    neighbors = fade_with_distance(surface("neighbors", (0.05, 0.055, 0.065), 0.85, variation=0.2), 11, 20)
+    neighbors = surface("neighbors", (0.05, 0.055, 0.065), 0.85, variation=0.2)
+    fade_with_distance(neighbors, 11, 20, reveal=reveal)
     spanish_coast = _build_land(SPAIN, 0.16, spain, mountains=True)
     border = [(p.x, p.y, 0.172) for p in spanish_coast]
     tube(border, 0.014, glow("border", (1, 0.55, 0.18), 2.4), closed=True)

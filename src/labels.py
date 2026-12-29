@@ -39,22 +39,25 @@ class LabelLayer:
     def fade(self, start, end=None, *speeds):
         return visibility(self.f, start, self.last + 1 if end is None else end, *speeds)
 
-    def text(self, x, y, content, size, alpha, color=WHITE, style="Medium", anchor="ms"):
+    def text(self, x, y, content, size, alpha, color=WHITE, style="Medium", anchor="ms", outline=0):
         if alpha > 0.01:
             font = avenir(round(size * self.scale), style)
             fill = (*color, int(255 * alpha))
-            self.canvas.text((x * self.scale, y * self.scale), content, font=font, fill=fill, anchor=anchor)
+            self.canvas.text(
+                (x * self.scale, y * self.scale), content, font=font, fill=fill, anchor=anchor,
+                stroke_width=round(outline * self.scale), stroke_fill=(4, 9, 19, int(210 * alpha)),
+            )
 
-    def tag(self, name, content, alpha, color, rise=58, size=34):
+    def tag(self, name, content, alpha, color, rise=58, size=34, offset=0):
         point = self.anchor(name)
         if not point or alpha < 0.01:
             return
         x, y = max(120, min(WIDTH - 120, point[0])), point[1]
-        line = [(x, y - 6), (x, y - 6 - (rise - 12) * alpha)]
+        line = [(x, y - 6), (x + offset * alpha, y - 6 - (rise - 12) * alpha)]
         line = [(a * self.scale, b * self.scale) for a, b in line]
         fill = (*color, int(255 * alpha * 0.9))
         self.canvas.line(line, fill=fill, width=max(1, round(2.5 * self.scale)))
-        self.text(x, y - rise - 4, content, size, alpha, style="Demi Bold")
+        self.text(x + offset, y - rise - 4, content, size, alpha, style="Demi Bold", outline=3)
 
     def beside(self, name, content, alpha):
         x, y = self.anchor(name)
@@ -80,7 +83,8 @@ def routing(layer):
     ]
     for i, (room, specialty, color) in enumerate(specialties):
         gone = sent + (64 if room == "closet" else 30)
-        layer.tag(room, specialty, layer.fade(known + 4 + i * 8, gone), color)
+        rise = 96 if room == "gaming" else 58
+        layer.tag(room, specialty, layer.fade(known + 4 + i * 8, gone), color, rise)
 
 
 def code(layer):
@@ -98,16 +102,17 @@ def offline(layer):
     if clinic:
         x = max(160, min(WIDTH - 160, clinic[0]))
         layer.text(x, clinic[1] - 40, "Offline", 42, layer.fade(lost + 4, lost + 30), SOFT, "Demi Bold")
-    layer.tag("library", "Medicine", layer.fade(lost - 20), CORAL, 60, 42)
+    layer.tag("library", "Medicine", layer.fade(lost - 20), CORAL, 60, 42, offset=142)
 
 
 def laps(layer):
-    fast, slow = frame("On a fast network"), frame("On a slower one")
+    slow = frame("On a slower one")
+    latency_start = frame("about a millisecond") - 14
     trips = max(1, min(10, sum(f <= layer.f for f in TRIP_FRAMES)))
     unit = "trips for one token" if trips > 1 else "trip for one token"
-    trips_shown = layer.fade(frame("Ten machines") - 4, fast - 2)
+    trips_shown = layer.fade(frame("Ten machines") - 4, latency_start - 2)
     layer.figure(CENTER, 500, str(trips), unit, trips_shown, "10 machines")
-    fast_shown = layer.fade(frame("about a millisecond") - 14, slow - 3)
+    fast_shown = layer.fade(latency_start, slow - 3)
     layer.figure(CENTER, 500, "+1 ms", "per token", fast_shown, "Fast network", CYAN)
     slow_shown = layer.fade(frame("more like twenty") - 6)
     layer.figure(CENTER, 500, "+20 ms", "for every token", slow_shown, "Slower network", AMBER)
@@ -125,8 +130,11 @@ def guessing(layer):
 
 def inkling(layer):
     counting, landing = frame("Nine hundred") - 4, frame("on four GPUs")
-    billions = int(952 * smoothstep((layer.f - counting) / 62))
-    shown = layer.fade(counting, landing - 2)
+    fade_end = landing - 2
+    fade_frames = 8
+    count_end = fade_end - fade_frames - FPS // 2
+    billions = int(952 * smoothstep((layer.f - counting) / max(1, count_end - counting)))
+    shown = layer.fade(counting, fade_end, 9, fade_frames)
     note = "Each cube is one billion"
     layer.figure(CENTER, 860, f"{billions} billion", "parameters", shown, note, size=140)
     for i, (site, shift, anchor) in enumerate((("left site", -18, "rs"), ("right site", 18, "ls"))):

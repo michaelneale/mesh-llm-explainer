@@ -329,7 +329,7 @@ def picture(name, path, brightness, sequence_frames=0, scroll_speed=0):
     return material
 
 
-def fade_with_distance(material, near, far, color=(0.006, 0.009, 0.016)):
+def fade_with_distance(material, near, far, color=(0.006, 0.009, 0.016), reveal=None):
     graph = NodeGraph(material)
     output = next(n for n in graph.tree.nodes if n.type == "OUTPUT_MATERIAL")
     original = output.inputs[0].links[0].from_socket
@@ -339,6 +339,14 @@ def fade_with_distance(material, near, far, color=(0.006, 0.009, 0.016)):
         {"Value": distance, "From Min": near, "From Max": far},
         interpolation_type="SMOOTHSTEP",
     )
+    if reveal:
+        start, end = reveal
+        for name, initial, final in (("From Min", 6, near), ("From Max", 10, far)):
+            socket = amount.inputs[name]
+            socket.default_value = initial
+            socket.keyframe_insert("default_value", frame=start)
+            socket.default_value = final
+            socket.keyframe_insert("default_value", frame=end)
     background = graph.add("Emission", {0: opaque(color)})
     mixed = graph.add("MixShader", {0: amount.outputs[0], 1: original, 2: background.outputs[0]})
     graph.set(output, {0: mixed.outputs[0]})

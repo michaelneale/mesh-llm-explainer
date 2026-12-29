@@ -130,10 +130,11 @@ def desktop_tower(parent, location, color, width=0.23, depth=0.46, height=0.47):
     for i in range(3):
         x, z = depth / 2 - 0.062, (0.158 + i * 0.118) * s
         ring(radius, 0.0036 * s, fan_glow, tower, (x, -0.028, z), UPRIGHT)
-        hub = group((x, -0.02, z), tower, UPRIGHT)
+        mount = group((x, -0.02, z), tower, UPRIGHT)
+        hub = group(parent=mount)
         cylinder(radius * 0.28, 0.014, (0, 0, 0), black_plastic(), hub, bevel=0.002, segments=24)
         fan_blades(hub, 7, (radius * 0.66, radius * 0.42, 0.0018), radius * 0.60, 0.5, blade)
-        spin(hub, 0.9, TOTAL_FRAMES)
+        spin(hub, math.radians(12), TOTAL_FRAMES)
 
     point_light((0.02, -0.03, height * 0.6), 2.2, color, 0.04, tower, shadow=False)
     power_light(0.005, (depth / 2 - 0.03, -width / 2 - 0.001, height - 0.02), tower, 10)
@@ -246,10 +247,11 @@ def graphics_card(location, color, scale):
         x, z = side * 0.37, 0.40
         cylinder(0.255, 0.02, (x, -0.099, z), well, card, UPRIGHT, segments=48)
         ring(0.262, 0.009, glow(f"card ring {color}", color, 5), card, (x, -0.107, z), UPRIGHT, 48)
-        hub = group((x, -0.115, z), card, UPRIGHT)
+        mount = group((x, -0.115, z), card, UPRIGHT)
+        hub = group(parent=mount)
         cylinder(0.07, 0.022, (0, 0, 0), metal, hub, bevel=0.004)
         fan_blades(hub, 9, (0.17, 0.075, 0.006), 0.155, 0.55, blade, 0.002)
-        spin(hub, side * 0.55, TOTAL_FRAMES)
+        spin(hub, math.radians(10), TOTAL_FRAMES)
     box((0.62, 0.02, 0.07), (-0.2, 0.06, 0.06), gold, 0.002, card)
     box((0.02, 0.2, 0.72), (-0.765, 0.03, 0.40), metal, 0.004, card)
     box((0.5, 0.012, 0.03), (0, -0.098, 0.735), glow(f"card light bar {color}", color, 6), 0, card)

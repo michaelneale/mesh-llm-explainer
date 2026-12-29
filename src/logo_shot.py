@@ -96,7 +96,7 @@ def logo(first, last):
     for i, (chevron, room) in enumerate(zip(mark, left_to_right)):
         _fly_chevron_from_machine(chevron, room, rise + i * 3, lockup)
     for i, letter in enumerate(letters):
-        _raise_letter(letter, named + 16 + i * 2, lockup)
+        _raise_letter(letter, named + 16 + min(i, 4) * 2, lockup)
 
     views = [
         (first - 10, (0.4, -16.0, 3.0), (0, 1.5, 3.2), 36),
@@ -134,10 +134,11 @@ def _fly_chevron_from_machine(chevron, room, departs, lockup):
 
 
 def _raise_letter(letter, starts, lockup):
-    shape = letter.build(LOGO_CENTER, glow("logo letters", (0.93, 0.96, 1), 1.35), 0.05, lockup)
-    key(shape, "location", [(starts, (0, 1.2, -0.7)), (starts + 16, (0, 0, 0))])
-    scales = [(starts - 1, 0), (starts, 0.9), (starts + 16, 1)]
-    key(shape, "scale", [(f, (scale,) * 3) for f, scale in scales])
+    shape = letter.build(letter.center, glow("logo letters", (0.93, 0.96, 1), 1.35), 0.05, lockup)
+    x = (letter.center[0] - LOGO_CENTER[0]) * UNITS_PER_SVG_PIXEL
+    z = (LOGO_CENTER[1] - letter.center[1]) * UNITS_PER_SVG_PIXEL
+    key(shape, "location", [(starts, (x, 0, z - 0.7)), (starts + 16, (x, 0, z))])
+    key(shape, "scale", [(starts - 1, (0, 0, 0)), (starts + 5, (1, 1, 1))])
 
 
 def _clear_stars_behind_logo(scene, last):

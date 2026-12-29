@@ -171,7 +171,8 @@ def laps(first, last):
 
 
 def guessing(first, last):
-    studio_scene()
+    scene = studio_scene()
+    scene.render.motion_blur_shutter = 0.18
     gates = machine_ring()
     _place_small_model()
     guessed, checked = frame("next few tokens"), frame("and the big one")
@@ -187,26 +188,31 @@ def guessing(first, last):
     for i, word in enumerate(GUESSES):
         tile, materials = word_tile(word, GUESS_COLOR)
         tiles.append(tile)
-        appears = guessed - 22 + i * 8
+        appears = guessed - 26 + i * 8
         source = SMALL_MODEL + Vector((0, 0, 0.62))
         row = Vector((centers[i] - row_width / 2 + 0.15, -6.0, 1.32))
         judged_row = row + Vector((-0.15, -0.15, 0))
-        behind = -centers[i] / RING_LENGTH * 1.02
+        offset = (centers[i] - row_width / 2) * 1.18 / RING_LENGTH
+        ring_entry = on_ring(offset, TOKEN_HEIGHT + 0.28)
         with interpolation("LINEAR"):
             for f in range(first - 1, last + 2):
                 if f < checked - 4:
                     t = smootherstep((f - appears) / 16)
-                    location = source.lerp(row, t) + Vector((0, 0, 0.5 * math.sin(math.pi * t)))
+                    location = source.lerp(row, t) + Vector((0, 0, 0.95 * math.sin(math.pi * t)))
                     scale = max(0.001, t)
                 elif f < boarded:
                     t = smoothstep((f - checked + 4) / 18)
-                    location, scale = row.lerp(on_ring(0.04 + behind), t), 1 - 0.12 * t
+                    location, scale = row.lerp(ring_entry, t), 1 - 0.12 * t
                 elif f < returned:
                     t = (f - boarded) / (returned - boarded)
-                    location, scale = on_ring(0.04 + behind + t * 0.7 + smoothstep(t) * 0.3), 0.88
+                    progress = t * 0.7 + smoothstep(t) * 0.3
+                    turn = math.sin(math.tau * progress)
+                    rank = i if turn > 0 else len(GUESSES) - 1 - i
+                    height = ring_entry.z + 0.37 * rank * turn**2
+                    location, scale = on_ring(offset + progress, height), 0.88
                 else:
                     t = smoothstep((f - returned) / 14)
-                    location, scale = on_ring(1.04 + behind).lerp(judged_row, t), 0.88 + 0.12 * t
+                    location, scale = ring_entry.lerp(judged_row, t), 0.88 + 0.12 * t
                 tile.location = location
                 tile.scale = (scale,) * 3
                 key_pose(tile, f, "location", "scale")
@@ -217,7 +223,7 @@ def guessing(first, last):
             _recolor(materials, good + 2 + i * 4, RIGHT_COLOR)
 
     for i, gate in enumerate(gates):
-        f = int(boarded + (returned - boarded) * ((i / MACHINES - 0.04) % 1.0))
+        f = int(boarded + (returned - boarded) * i / MACHINES)
         flash_gate(gate, f)
         if f + 20 < returned:
             flash_gate(gate, f + 9, 12)

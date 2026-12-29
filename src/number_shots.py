@@ -34,12 +34,15 @@ BLOCK, BLOCK_SPACING, BLOCKS_PER_ROW = 0.30, 0.335, 8
 
 def inkling(first, last):
     studio_scene()
-    ground_height = build_map()
     lands, linked = frame("on four GPUs"), frame("at two sites")
+    ground_height = build_map((lands - 12, lands + 22))
     area_light((-7, -5, 8), (0.7, 0, -0.9), 4, 760, (1, 0.80, 0.58))
     area_light((7, 6, 6), (-0.8, 0, 2.3), 4, 300, (0.45, 0.65, 1))
     map_light = area_light((0, -9, 5), (1.05, 0, 0), 5, 320, (0.7, 0.82, 1))
     key(map_light.data, "energy", [(lands - 6, 25), (lands + 30, 320)])
+
+    fill = area_light((0, -2, 1.8), (math.pi, 0, 0), 3, 32, (0.35, 0.62, 1))
+    key(fill.data, "energy", [(lands - 6, 32), (lands + 18, 0)])
 
     sites = [_build_site(*project(*site), ground_height) for site in PLACEHOLDER_SITES]
     cards = [
