@@ -11,6 +11,7 @@ And if one goes offline, a machine with the same model can take over.
 But what if the model you want is too big for any of them?
 Then the mesh splits it up, a few layers to each machine.
 The heavy part stays put.
+And because each machine only holds a few layers, multiple users can send requests through at the same time, supporting concurrent users.
 There's a catch.
 Every token, which is roughly a word, has to go through every machine and back to the start.
 Ten machines, ten trips.
