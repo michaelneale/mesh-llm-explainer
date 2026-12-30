@@ -1,5 +1,5 @@
 import sys
-from multiprocessing import get_context
+from multiprocessing import Pool
 
 import numpy as np
 from PIL import Image
@@ -26,7 +26,7 @@ def is_glitch(before, frame, after):
 
 def main(quality):
     paths = [BUILD / quality / f"{f:04d}.jpg" for f in range(1, TOTAL_FRAMES + 1)]
-    with get_context("fork").Pool(8) as pool:
+    with Pool(8) as pool:
         frames = dict(enumerate(pool.map(thumbnail, paths, chunksize=16), 1))
     missing = [f for f, frame in frames.items() if frame is None]
     if missing:

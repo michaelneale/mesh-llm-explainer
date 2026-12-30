@@ -1,7 +1,6 @@
 import subprocess
 import sys
-from functools import partial
-from multiprocessing import get_context
+from multiprocessing import Pool
 
 import numpy as np
 from PIL import Image, ImageFilter
@@ -32,7 +31,13 @@ def vignette(width, height):
     return (1 - 0.24 * np.clip(distance, 0, 1) ** 2.6)[..., None]
 
 
-def finish_frame(f, folder, width, tracks, shading):
+def start_worker(folder, width):
+    global settings
+    settings = folder, width, load_tracks(folder), vignette(width, width * 9 // 16)
+
+
+def finish_frame(f):
+    folder, width, tracks, shading = settings
     height = width * 9 // 16
     picture = Image.open(folder / f"{f:04d}.jpg").convert("RGB")
     if picture.size != (width, height):
@@ -61,11 +66,9 @@ def encoder(output, width):
 
 def main(quality):
     folder, width = BUILD / quality, WIDTHS[quality]
-    shading = vignette(width, width * 9 // 16)
-    finish = partial(finish_frame, folder=folder, width=width, tracks=load_tracks(folder), shading=shading)
     video = encoder(BUILD / f"mesh-llm-explainer-{quality}.mp4", width)
-    with get_context("fork").Pool(8) as pool:
-        for pixels in pool.imap(finish, range(1, TOTAL_FRAMES + 1), chunksize=4):
+    with Pool(8, start_worker, (folder, width)) as pool:
+        for pixels in pool.imap(finish_frame, range(1, TOTAL_FRAMES + 1), chunksize=4):
             video.stdin.write(pixels)
     video.stdin.close()
     sys.exit(video.wait())
