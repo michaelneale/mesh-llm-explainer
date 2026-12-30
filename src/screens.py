@@ -133,7 +133,11 @@ def main():
         draw, *state = screen_at(f)
         key = (draw, *state)
         if key in drawn:
-            os.link(drawn[key], path)
+            try:
+                os.link(drawn[key], path)
+            except OSError:  # NTFS allows 1024 links to one file
+                shutil.copyfile(drawn[key], path)
+                drawn[key] = path
         else:
             draw(*state).save(path, compress_level=1)
             drawn[key] = path

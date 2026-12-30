@@ -4,7 +4,7 @@ A 2:03 narrated video about [Mesh LLM](https://meshllm.cloud), built with Python
 
 ## Render
 
-Needs macOS, [Blender 5.3](https://www.blender.org/download/), ffmpeg and Python 3.12.
+Needs macOS or Windows, [Blender 5.3](https://www.blender.org/download/), ffmpeg and Python 3.12.
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
@@ -17,6 +17,9 @@ Videos land in `build/`. A draft takes about 6 minutes and the full render about
 Finished frames are reused, so delete `build/full` (or `build/draft`) after changing a scene.
 
 If Blender isn't in `/Applications`, set `BLENDER` to its executable.
+
+On Windows, run the same commands in Git Bash, with `python -m venv .venv && source .venv/Scripts/activate` as the first line.
+`BLENDER` is only needed if Blender isn't in `C:\Program Files\Blender Foundation\Blender 5.3`. The text uses Segoe UI there, because Avenir Next only ships with macOS.
 
 ## Changing the script
 
